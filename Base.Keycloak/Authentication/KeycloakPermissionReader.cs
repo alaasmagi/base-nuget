@@ -9,11 +9,17 @@ namespace Base.Keycloak.Authentication;
 internal static class KeycloakPermissionReader
 {
     /// <summary>
-    /// Gets the backend's own client identifier: <see cref="KeycloakOptions.ClientId"/>, or
+    /// Gets the client whose roles are permissions: <see cref="KeycloakOptions.PermissionClientId"/> when set,
+    /// otherwise the backend's own client identifier <see cref="KeycloakOptions.ClientId"/>, or
     /// <see cref="KeycloakOptions.Audience"/> when no client identifier is set.
     /// </summary>
     internal static string? ResolveClientId(KeycloakOptions options)
     {
+        if (!string.IsNullOrEmpty(options.PermissionClientId))
+        {
+            return options.PermissionClientId;
+        }
+
         return string.IsNullOrEmpty(options.ClientId) ? options.Audience : options.ClientId;
     }
 

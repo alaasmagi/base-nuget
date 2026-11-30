@@ -106,6 +106,62 @@ public class PermissionMappingTests
     }
 
     [Fact]
+    public async Task PermissionClientIdOverridesClientIdForPermissions()
+    {
+        var options = new KeycloakOptions
+        {
+            Authority = "https://identity.example.test/realms/educode",
+            ClientId = "educode-web",
+            Audience = "educode-api",
+            PermissionClientId = "educode-api"
+        };
+
+        var principal = await new KeycloakPermissionClaimsTransformation(options)
+            .TransformAsync(Principal(ResourceAccess));
+
+        Assert.Equal(["courses.create", "courses.edit"],
+            principal.FindAll(PermissionClaimTypes.Permission).Select(c => c.Value).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task WithoutPermissionClientIdTheLoginClientStillDecides()
+    {
+        var options = new KeycloakOptions
+        {
+            Authority = "https://identity.example.test/realms/educode",
+            ClientId = "educode-web",
+            Audience = "educode-api"
+        };
+
+        var principal = await new KeycloakPermissionClaimsTransformation(options)
+            .TransformAsync(Principal(ResourceAccess));
+
+        Assert.Empty(principal.FindAll(PermissionClaimTypes.Permission));
+    }
+
+    [Fact]
+    public void CombinedHostUsesWebClientForOidcAndApiAudienceForJwt()
+    {
+        var options = new KeycloakOptions
+        {
+            Authority = "https://identity.example.test/realms/educode",
+            ClientId = "educode-web",
+            ClientSecret = "secret",
+            Audience = "educode-api",
+            PermissionClientId = "educode-api"
+        };
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddKeycloakOidc(options).AddKeycloakJwtBearer(options);
+        using var provider = services.BuildServiceProvider();
+
+        Assert.Equal("educode-api", provider.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>()
+            .Get(JwtBearerDefaults.AuthenticationScheme).Audience);
+        Assert.Equal("educode-web", provider.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>()
+            .Get(OpenIdConnectDefaults.AuthenticationScheme).ClientId);
+    }
+
+    [Fact]
     public void MapInboundClaimsDefaultsToFalse()
     {
         Assert.False(Options().MapInboundClaims);

@@ -24,6 +24,14 @@ public class KeycloakOptions
     public string? ClientId { get; init; }
 
     /// <summary>
+    /// Gets the client whose roles in <c>resource_access.{client}.roles</c> are read as permissions. When <c>null</c>,
+    /// permissions are read from <see cref="ClientId"/>, or <see cref="Audience"/> when no client identifier is set.
+    /// Set it when one host signs users in with one client (OpenID Connect <see cref="ClientId"/>) but the
+    /// permissions are granted on another, e.g. the API client that is also the JWT <see cref="Audience"/>.
+    /// </summary>
+    public string? PermissionClientId { get; init; }
+
+    /// <summary>
     /// Gets the Keycloak client secret used by OpenID Connect flows.
     /// </summary>
     public string? ClientSecret { get; init; }

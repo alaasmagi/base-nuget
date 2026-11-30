@@ -212,7 +212,7 @@ Provides:
 
 - Keycloak JWT bearer authentication registration
 - Keycloak OpenID Connect authentication registration (configurable scopes, cookie paths, claim types and PAR), and JWT bearer as an extra scheme next to it
-- Keycloak permission mapping, always on for JWT bearer and OpenID Connect and the only claims transformation: `resource_access.{own clientId}.roles` values in `{module}.{action}` form (exactly one dot) become `permission` claims; role names and other clients' roles are ignored; in OIDC mode they come from the stored access token and are refreshed with it
+- Keycloak permission mapping, always on for JWT bearer and OpenID Connect and the only claims transformation: `resource_access.{own clientId}.roles` (or `resource_access.{PermissionClientId}.roles` when a host logs in with one client and grants permissions on another) values in `{module}.{action}` form (exactly one dot) become `permission` claims; role names and other clients' roles are ignored; in OIDC mode they come from the stored access token and are refreshed with it
 - raw claim names by default (`KeycloakOptions.MapInboundClaims = false`)
 - contract token validation: JWKS signature, exact issuer, audience (`Audience`, falling back to `ClientId`), lifetime with `ClockSkew` (default 30 seconds)
 - Keycloak admin API options and a typed `IKeycloakAdminClient` implementation
@@ -322,7 +322,7 @@ All packages in this repository currently target:
 
 All package projects currently declare:
 
-- version `1.8.0`
+- version `1.9.0`
 
 Relevant package dependencies used across the set include:
 

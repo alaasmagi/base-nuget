@@ -42,7 +42,7 @@ The repository currently contains these NuGet packages:
 - `alaasmagi.Base.Contracts.Authorization`
 - `alaasmagi.Base.Authorization`
 
-All projects currently target `.NET 10.0` and declare version `1.8.0`.
+All projects currently target `.NET 10.0` and declare version `1.9.0`.
 
 ## What Each Package Does
 
@@ -257,6 +257,22 @@ builder.Services.AddKeycloakOidc(new KeycloakOptions
     ClientSecret = "..."
 });
 builder.Services.AddPermissionAuthorization();
+```
+
+When one host signs users in with a web client but the permissions are granted on the API client (cookie pages and
+a bearer API in the same process), set `PermissionClientId` to the API client. Both the cookie and the bearer
+principal then read `resource_access.{PermissionClientId}.roles`; without it they read the login `ClientId`:
+
+```csharp
+var keycloak = new KeycloakOptions
+{
+    Authority = "https://identity.alaasmagi.dev/realms/someRealm",
+    ClientId = "someApp-web",           // OIDC login client
+    ClientSecret = "...",
+    Audience = "someApp-api",           // JWT bearer audience
+    PermissionClientId = "someApp-api"  // permissions live on the API client
+};
+builder.Services.AddKeycloakOidc(keycloak).AddKeycloakJwtBearer(keycloak);
 ```
 
 Keep `UseAccessTokenManagement` enabled (the default) in OIDC mode. Without it the access token cannot be

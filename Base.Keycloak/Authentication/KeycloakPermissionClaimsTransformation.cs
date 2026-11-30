@@ -22,7 +22,8 @@ public class KeycloakPermissionClaimsTransformation : IClaimsTransformation
     /// <summary>
     /// Initializes a new instance of the <see cref="KeycloakPermissionClaimsTransformation"/> class.
     /// </summary>
-    /// <param name="options">The Keycloak authentication settings. The backend's own client identifier is
+    /// <param name="options">The Keycloak authentication settings. Permissions are read from
+    /// <see cref="KeycloakOptions.PermissionClientId"/> when set, otherwise from the backend's own client identifier
     /// <see cref="KeycloakOptions.ClientId"/>, or <see cref="KeycloakOptions.Audience"/> when no client identifier
     /// is set.</param>
     public KeycloakPermissionClaimsTransformation(KeycloakOptions options)
