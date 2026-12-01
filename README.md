@@ -42,7 +42,7 @@ The repository currently contains these NuGet packages:
 - `alaasmagi.Base.Contracts.Authorization`
 - `alaasmagi.Base.Authorization`
 
-All projects currently target `.NET 10.0` and declare version `1.9.0`.
+All projects currently target `.NET 10.0` and declare version `2.0.0`.
 
 ## What Each Package Does
 
@@ -106,8 +106,10 @@ The package set is designed for a layered setup:
 2. Define a persistence model if your EF entity differs from the domain model.
 3. Implement an `IMapper<TUpperEntity, TLowerEntity, TKey>` for the repository layer.
 4. Inherit from `BaseRepository<...>` or `BaseRepositorySoftDelete<...>`.
-5. If your application layer exposes different models, implement another mapper between application models and domain models.
-6. Inherit from `BaseService<...>` or `BaseServiceSoftDelete<...>`.
+5. If your services work on the domain entity, inherit from `BaseService<TDomainEntity, TRepository>` or
+   `BaseServiceSoftDelete<TDomainEntity, TRepository>` (no service mapper).
+6. Only if your application layer exposes different models, implement a mapper between application and domain
+   models and inherit from `BaseService<TEntity, TDomainEntity, TRepository>` / `BaseServiceSoftDelete<...>`.
 
 ## Example
 
