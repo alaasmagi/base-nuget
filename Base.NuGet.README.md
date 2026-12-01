@@ -126,8 +126,11 @@ Defines:
 
 Provides:
 
-- `BaseService<TEntity, TDomainEntity, TRepository, TKey, TActor>`
+- `BaseService<TEntity, TDomainEntity, TRepository, TKey, TActor>` (application model mapped to the domain model)
 - `BaseServiceSoftDelete<TEntity, TDomainEntity, TRepository, TKey, TActor>`
+- `BaseService<TDomainEntity, TRepository>` / `BaseService<TDomainEntity, TRepository, TKey, TActor>` and the
+  matching `BaseServiceSoftDelete` variants: services that work on the domain entity directly, without a service
+  mapper
 - `BaseServiceUow<TUow>`
 
 ### `alaasmagi.Base.Contracts.Exception`
@@ -322,7 +325,7 @@ All packages in this repository currently target:
 
 All package projects currently declare:
 
-- version `1.9.0`
+- version `2.0.0`
 
 Relevant package dependencies used across the set include:
 
