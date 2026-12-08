@@ -37,6 +37,34 @@ public static class ServiceCollectionExtensions
     }
 
     /// <summary>
+    /// Registers a keyed <see cref="IBaseEventPublisher"/> that publishes to <paramref name="exchange"/> instead of
+    /// <see cref="RabbitMqOptions.Exchange"/>, over the shared connection. Use it once per exchange when a service
+    /// publishes to more than one, e.g. <c>notification-hub.commands</c> and <c>ai-hub.commands</c>, and resolve it
+    /// with <c>[FromKeyedServices(serviceKey)]</c>. Requires <see cref="AddRabbitMq"/> or
+    /// <see cref="AddRabbitMqPublisher"/> to have registered the connection and options.
+    /// </summary>
+    /// <param name="services">The service collection to register the publisher with.</param>
+    /// <param name="serviceKey">The DI key the publisher is resolved with.</param>
+    /// <param name="exchange">The pre-existing exchange to publish to.</param>
+    /// <returns>The same service collection so additional calls can be chained.</returns>
+    public static IServiceCollection AddRabbitMqExchangePublisher(
+        this IServiceCollection services,
+        string serviceKey,
+        string exchange)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(serviceKey);
+        ArgumentException.ThrowIfNullOrWhiteSpace(exchange);
+
+        services.TryAddRabbitMqConnectionManager();
+        services.AddKeyedSingleton<IBaseEventPublisher>(serviceKey, (provider, _) => new RabbitMqEventPublisher(
+            provider.GetRequiredService<RabbitMqConnectionManager>(),
+            provider.GetRequiredService<RabbitMqOptions>(),
+            exchange,
+            provider.GetRequiredService<ILogger<RabbitMqEventPublisher>>()));
+        return services;
+    }
+
+    /// <summary>
     /// Registers a hosted RabbitMQ consumer. Requires <see cref="AddRabbitMq"/> or
     /// <see cref="AddRabbitMqPublisher"/> to have registered the connection and options. A
     /// <see cref="RabbitMqConsumerBase{TContent}"/> also needs its <see cref="IBaseEventHandler{TContent}"/>

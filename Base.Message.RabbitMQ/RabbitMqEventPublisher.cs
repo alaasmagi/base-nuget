@@ -18,6 +18,7 @@ public class RabbitMqEventPublisher : IBaseEventPublisher, IAsyncDisposable
 {
     private readonly RabbitMqConnectionManager _connectionManager;
     private readonly RabbitMqOptions _options;
+    private readonly string? _exchange;
     private readonly ILogger<RabbitMqEventPublisher> _logger;
     private readonly SemaphoreSlim _publishLock = new(1, 1);
 
@@ -37,6 +38,20 @@ public class RabbitMqEventPublisher : IBaseEventPublisher, IAsyncDisposable
         _options = options;
         _logger = logger;
     }
+
+    internal RabbitMqEventPublisher(
+        RabbitMqConnectionManager connectionManager,
+        RabbitMqOptions options,
+        string exchange,
+        ILogger<RabbitMqEventPublisher> logger)
+    {
+        _connectionManager = connectionManager;
+        _options = options;
+        _exchange = exchange;
+        _logger = logger;
+    }
+
+    internal string Exchange => _exchange ?? _options.Exchange;
 
     /// <summary>
     /// Publishes an event envelope, deriving the routing key from the envelope and waiting for the broker
@@ -89,7 +104,7 @@ public class RabbitMqEventPublisher : IBaseEventPublisher, IAsyncDisposable
                 // Publisher confirmation tracking is enabled on the channel, so this call completes only once
                 // the broker has acked the message (and throws if it nacks).
                 await channel.BasicPublishAsync(
-                    exchange: _options.Exchange,
+                    exchange: Exchange,
                     routingKey: routingKey,
                     mandatory: true,
                     basicProperties: properties,

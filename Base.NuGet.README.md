@@ -325,7 +325,7 @@ All packages in this repository currently target:
 
 All package projects currently declare:
 
-- version `2.0.0`
+- version `2.1.0`
 
 Relevant package dependencies used across the set include:
 
@@ -370,7 +370,10 @@ placeholders, not literal wire values. Use `contentVersion: "1.0"`.
 
 - Publish domain events to `identity-hub.events` and notification commands to
   `notification-hub.commands`. Both are durable topic exchanges in vhost `/`, managed externally.
-  Configure `RabbitMqOptions.Exchange`; the packages do not declare exchanges or queues.
+  Configure `RabbitMqOptions.Exchange`; the packages do not declare exchanges or queues. A service that
+  publishes to more than one exchange (e.g. `notification-hub.commands` and `ai-hub.commands`) registers one
+  keyed publisher per exchange with `AddRabbitMqExchangePublisher(serviceKey, exchange)` and resolves it with
+  `[FromKeyedServices(serviceKey)] IBaseEventPublisher`.
 - Use `DefaultSources.IdentityHub` for Keycloak and `DefaultSources.NotificationHub` for the notification
   service. Apps use their existing slug for both source and tenant; Keycloak uses the realm as tenant.
 - Derive routing keys only through `BaseRoutingKey.For(envelope)`. Routing keys never belong in the body.
