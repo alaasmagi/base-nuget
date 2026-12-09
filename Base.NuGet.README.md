@@ -104,6 +104,7 @@ Defines:
 
 - `IBaseRepository<TEntity, TResourceKey, TActor>`
 - `IBaseRepositorySoftDelete<TEntity, TResourceKey, TActor>`
+- `IBaseRepositoryUserData<TActor>` (`RemoveAllByUserAsync`, stages the permanent removal of every row a user owns)
 - `IBaseUow` (`SaveChangesAsync`, and `TrySaveChangesAsync` which returns rejected writes as a failed `IMethodResponse<int>`)
 
 ### `alaasmagi.Base.DataAccess.EF`

@@ -25,7 +25,7 @@ public class BaseRepository<TDomainEntity, TDataAccessEntity, TMapper> : BaseRep
 /// <typeparam name="TMapper">The mapper used to translate between domain and database entities.</typeparam>
 /// <typeparam name="TResourceKey">The identifier type of the entity.</typeparam>
 /// <typeparam name="TActor">The identifier type of the actor used to scope or stamp repository operations.</typeparam>
-public class BaseRepository<TDomainEntity, TDataAccessEntity, TMapper, TResourceKey, TActor> : IBaseRepository<TDomainEntity, TResourceKey, TActor>
+public class BaseRepository<TDomainEntity, TDataAccessEntity, TMapper, TResourceKey, TActor> : IBaseRepository<TDomainEntity, TResourceKey, TActor>, IBaseRepositoryUserData<TActor>
     where TDomainEntity : class, IBaseEntity<TResourceKey>
     where TDataAccessEntity : class, IBaseEntity<TResourceKey>
     where TMapper : class, IMapper<TDomainEntity, TDataAccessEntity, TResourceKey>
@@ -562,5 +562,27 @@ public class BaseRepository<TDomainEntity, TDataAccessEntity, TMapper, TResource
 
         RepositoryDbSet.Remove(dbEntity);
         return MethodResponse<bool>.Success(true);
+    }
+
+    /// <summary>
+    /// Stages the permanent removal of every entity owned by the user, including soft-deleted ones.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">
+    /// The entity type is not user-owned or <paramref name="userId"/> is the default value; removing without the user filter would remove every row.
+    /// </exception>
+    public virtual async Task<IMethodResponse<int>> RemoveAllByUserAsync(TActor userId)
+    {
+        if (!ShouldUseUserId(userId))
+        {
+            throw new InvalidOperationException($"{typeof(TDataAccessEntity).Name} rows can only be removed by user when the entity is user-owned and a user id is given.");
+        }
+
+        // The DbSet instead of GetQuery, so soft-delete filters in derived repositories do not hide rows.
+        var dbEntities = await RepositoryDbSet
+            .Where(e => ((IBaseEntityUserId<TActor>)e).UserId.Equals(userId))
+            .ToListAsync();
+
+        RepositoryDbSet.RemoveRange(dbEntities);
+        return MethodResponse<int>.Success(dbEntities.Count);
     }
 }
